@@ -5,19 +5,24 @@ namespace App\Http\Controllers;
 use App\Http\Requests\EventRequest;
 use App\Http\Requests\UpdateEventRequest;
 use App\Http\Resources\EventResource;
+use App\Http\Traits\CanLoadRelationships;
 use App\Models\Event;
 use Illuminate\Http\Request;
 
 class EventCOntroller extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
+    use CanLoadRelationships;
+
     public function index()
     {
-        $events = Event::all();
-        return EventResource::collection(Event::with('user','attendees')->paginate());
+       $query = $this->loadRelationships(Event::query());
+
+        return EventResource::collection(
+            $query->latest()->paginate()
+        );
     }
+
+
 
     /**
      * Store a newly created resource in storage.
@@ -32,7 +37,7 @@ class EventCOntroller extends Controller
             'end_date' => $request->end_date
         ]);
 
-        return new EventResource($event);
+       return new EventResource($this->loadRelationships($event));
     }
 
     /**
@@ -41,7 +46,7 @@ class EventCOntroller extends Controller
     public function show(Event $event)
     {
         $event->load('user','attendees');
-        return new EventResource($event);
+        return new EventResource($this->loadRelationships($event));
     }
 
     /**
@@ -56,7 +61,7 @@ class EventCOntroller extends Controller
             'end_date' => $request->end_date
         ]);
 
-         return new EventResource($event);
+          return new EventResource($this->loadRelationships($event));
     }
 
     /**
