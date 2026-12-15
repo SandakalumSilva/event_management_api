@@ -8,10 +8,20 @@ use App\Http\Resources\EventResource;
 use App\Http\Traits\CanLoadRelationships;
 use App\Models\Event;
 use Illuminate\Http\Request;
+use Illuminate\Routing\Controllers\HasMiddleware;
+use Illuminate\Routing\Controllers\Middleware;
 
-class EventCOntroller extends Controller
+class EventCOntroller extends Controller implements HasMiddleware
 {
     use CanLoadRelationships;
+
+    public static function middleware(): array
+    {
+        return [
+            new Middleware('auth:sanctum', except: ['index', 'show']),
+        ];
+    }
+
 
     public function index()
     {
@@ -30,7 +40,7 @@ class EventCOntroller extends Controller
     public function store(EventRequest $request)
     {
         $event = Event::create([
-            'user_id' => 1,
+            'user_id' => $request->user()->id,
             'name' => $request->name,
             'description' => $request->description,
             'start_date' => $request->start_date,
