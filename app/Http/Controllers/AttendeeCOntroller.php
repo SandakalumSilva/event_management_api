@@ -7,6 +7,7 @@ use App\Http\Traits\CanLoadRelationships;
 use App\Models\Attendee;
 use App\Models\Event;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 
 class AttendeeCOntroller extends Controller
 {
@@ -53,6 +54,7 @@ class AttendeeCOntroller extends Controller
      */
     public function destroy(Event $event, Attendee $attendee)
     {
+        Gate::authorize('delete-attendee',[$event,$attendee]);
         $attendee->delete();
 
         return response()->json([

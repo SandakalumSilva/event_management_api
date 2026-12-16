@@ -10,6 +10,7 @@ use App\Models\Event;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controllers\HasMiddleware;
 use Illuminate\Routing\Controllers\Middleware;
+use Illuminate\Support\Facades\Gate;
 
 class EventCOntroller extends Controller implements HasMiddleware
 {
@@ -64,6 +65,12 @@ class EventCOntroller extends Controller implements HasMiddleware
      */
     public function update(UpdateEventRequest $request, Event $event)
     {
+            // if(Gate::denies('update-event',$event)){
+            //     abort (403,'You are not authorized to update this event');
+            // }
+
+            Gate::authorize('update-event', $event);
+
         $event->update([
             'name' => $request->name,
             'description' => $request->description,
